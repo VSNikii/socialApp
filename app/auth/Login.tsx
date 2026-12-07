@@ -13,15 +13,40 @@ import {
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
+import useLogin from '@/hooks/useLogin';
 
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
+  const login = useLogin();
+  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+
+
   const onPressToRegister = () => {
     router.push('/auth/Registration');
   }
+
+
+
+  const handleLogin = async () => {
+    if (emailRegex.test(email) && password) {
+      const res = await login.sendLoginData(email, password);
+      console.log(res);
+      if (res) {
+        router.push('/Feed');
+      }
+    } else {
+      alert("Неверный формат почты или пароля. Заполните данные корректно!");
+    }
+
+
+
+  }
+
+
 
   return (
     <SafeAreaView style={styles.container}>
@@ -88,7 +113,7 @@ export default function LoginScreen() {
             </TouchableOpacity>
 
             {/* Кнопка Войти */}
-            <TouchableOpacity style={styles.primaryButton} activeOpacity={0.8}>
+            <TouchableOpacity style={styles.primaryButton} activeOpacity={0.8} onPress={handleLogin}>
               <Text style={styles.primaryButtonText}>Войти</Text>
             </TouchableOpacity>
           </View>

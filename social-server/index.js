@@ -60,7 +60,7 @@ async function run() {
 
     }
     catch (err) {
-        console.error('Error from run ' + err); 
+        console.error('Error from run ' + err);
     }
 }
 
@@ -280,6 +280,54 @@ RETURNING email, name;
 
 })
 
+app.post('/login', async (req, res) => {
+    try {
+        const { email, password } = req.body;
+
+
+        if (!email || !password) {
+            return res.status(400).json({ message: 'Введите email и пароль' });
+        }
+
+
+        const query = `
+    SELECT id, email, password_hash, nickname
+    FROM users
+    WHERE email = $1
+    LIMIT 1
+`;
+
+        const result = await pool.query(query, [email]);
+
+        const user = result.rows[0];
+
+        if (!user) {
+            return res.status(400).json({
+                message: 'Аккаунт c таким email не найден!'
+            })
+        }
+        const passwordMatches = await bcrypt.compare(password, user.password_hash);
+
+        if (!passwordMatches) {
+            return res.status(400).json({
+                message: 'Неверный пароль!'
+            })
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: 'Вход успешно выполнен',
+        })
+
+
+    } catch (err) {
+        console.error('Ошибка сервера: ' + err.message);
+        return res.status(500).json({
+            message: 'Возникла ошибка, при обновлении кода подтверждения!'
+        })
+    }
+
+})
 
 
 module.exports = pool;

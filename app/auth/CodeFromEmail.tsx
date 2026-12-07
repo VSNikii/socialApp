@@ -69,7 +69,7 @@ export default function VerificationScreen() {
     if (!canResend) return;
     setTimer(60);
     setCanResend(false);
-    const result = await auth.sendResendCode(email, fullName);
+    const result = await auth.sendResendCode(email);
     if(!result){
       console.log("Произошла ошибка, код не обновился");
       return ;

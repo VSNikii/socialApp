@@ -49,7 +49,7 @@ export default function useAuth() {
         }
     }
 
-    const sendResendCode = async (email: any, fullName: any) => {
+    const sendResendCode = async (email: any) => {
         try {
             const response = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/auth/register/resend-code` as any, {
                 method: 'POST',
