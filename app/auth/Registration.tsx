@@ -34,17 +34,17 @@ export default function Registration() {
         console.log('Попытка создания аккаунта для:', email);
         setIsLoading(true);
         const response = await sendData();
-        console.log('Результат sendData:', response);
+        console.log('Результат отправления данных регистрации:', response);
         setIsLoading(false);
         if (response) {
           // Выключаем загрузку ПЕРЕД переходом
           router.push({
             pathname: '/auth/CodeFromEmail',
-            params: { email: email }
+            params: { email: email, fullName: name }
           });
         } else {
           setIsLoading(false);
-          alert('Не удалось отправить данные. Возможно, email уже занят.');
+          alert('Не удалось отправить данные.');
         }
       } else {
         alert('Неправильный заполнены данные');
@@ -60,7 +60,7 @@ export default function Registration() {
   }
   const sendData = async () => {
     try {
-      const response = await auth.sendAuthDataOnServer(email, password, name);
+      const response = await auth.sendAuthData(email, password, name);
       return response;
     } catch (err) {
       console.log('Error from sendData: ' + err);

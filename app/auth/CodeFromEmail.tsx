@@ -1,3 +1,5 @@
+import useAuth from '@/hooks/useAuth';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import {
   Keyboard,
@@ -12,13 +14,17 @@ import {
   View,
 } from 'react-native';
 
+
 export default function VerificationScreen() {
   const [code, setCode] = useState<string[]>(['', '', '', '']);
   const [timer, setTimer] = useState<number>(60);
   const [canResend, setCanResend] = useState<boolean>(false);
-  
+  const auth = useAuth();
+  const router = useRouter();
+  const {email, fullName} = useLocalSearchParams<{email: string, fullName: string}>();
 
-  
+
+
 
   const inputs = useRef<Array<any>>([]);
 
@@ -59,18 +65,36 @@ export default function VerificationScreen() {
     }
   };
 
-  const handleResendCode = () => {
+  const handleResendCode = async () => {
     if (!canResend) return;
     setTimer(60);
     setCanResend(false);
-    // Логика повторной отправки кода...
+    const result = await auth.sendResendCode(email, fullName);
+    if(!result){
+      console.log("Произошла ошибка, код не обновился");
+      return ;
+    }
+    
   };
 
-  const handleSubmit = () => {
-    const fullCode = code.join('');
-    if (fullCode.length === 4) {
-      console.log('Отправляемый код:', fullCode);
-      // Логика подтверждения...
+  const handleSubmit = async () => {
+    try {
+      const fullCode = code.join('');
+      if (fullCode.length === 4) {
+        console.log('Отправляемый код:', fullCode);
+        // Логика подтверждения...
+        const result = await auth.sendAuthCode(fullCode, email);
+      
+        
+        if (result) {
+          router.push({
+            pathname: '/Feed',
+          })
+        }
+      }
+    } catch (err) {
+      console.error('Error from handleSubmit' + err);
+
     }
   };
 
@@ -95,7 +119,7 @@ export default function VerificationScreen() {
             <Text style={styles.title}>Введи код</Text>
             <Text style={styles.subtitle}>
               Мы отправили 4-значный код на почту{' '}
-              <Text style={styles.emailHighlight}>user@example.com</Text>
+              <Text style={styles.emailHighlight}>{email}</Text>
             </Text>
 
             {/* Ячейки ввода кода */}
@@ -103,7 +127,7 @@ export default function VerificationScreen() {
               {code.map((digit, index) => (
                 <TextInput
                   key={index}
-                  ref={(ref) => {(inputs.current[index] = ref)}}
+                  ref={(ref) => { (inputs.current[index] = ref) }}
                   style={[
                     styles.codeInput,
                     digit !== '' && styles.codeInputFilled,
